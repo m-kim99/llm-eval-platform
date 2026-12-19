@@ -67,6 +67,25 @@ class SlowProvider(LLMProvider):
         return CompletionResponse(text=request.hints.get("expected_output") or "", latency_ms=200)
 
 
+class NoKeyProvider(LLMProvider):
+    name = "nokey"
+    label = "No key"
+
+    def is_configured(self) -> bool:
+        return False
+
+    async def complete(self, request: CompletionRequest) -> CompletionResponse:  # pragma: no cover
+        raise AssertionError("an unconfigured judge must not be called")
+
+
+@pytest.fixture
+def nokey_provider(monkeypatch):
+    monkeypatch.setitem(registry._BUILDERS, "nokey", lambda _s: NoKeyProvider())
+    registry._cache.pop("nokey", None)
+    yield "nokey"
+    registry._cache.pop("nokey", None)
+
+
 @pytest.fixture
 def slow_provider(monkeypatch):
     monkeypatch.setitem(registry._BUILDERS, "slow", lambda _s: SlowProvider())
@@ -220,6 +239,29 @@ def test_create_run_validation(client):  # noqa: ANN001
     assert detail["judge"] == {"provider": "mock", "model": "mock-judge"}
     for r in named.json():
         _wait(client, r["id"])
+
+
+def test_create_run_rejects_unconfigured_judge(client, nokey_provider, monkeypatch):  # noqa: ANN001
+    """llm_judge 채점에 키 없는 심사위원을 쓰면 '전부 실패'한 실행 대신 422 로 막는다."""
+    p = _prompt(client, "RJ")
+    full = _dataset(client, "RJ-full")
+    judge_scorer = [{"type": "llm_judge", "weight": 1.0, "threshold": 0.5, "params": {"rubric": "정확성"}}]
+    base = {"prompt_version_id": p["versions"][0]["id"], "dataset_id": full["id"],
+            "models": [{"provider": "mock", "model": "m"}], "scorers": judge_scorer}
+
+    explicit = client.post("/api/runs", json={**base, "judge": {"provider": nokey_provider, "model": "j"}})
+    assert explicit.status_code == 422 and nokey_provider in explicit.json()["detail"]
+
+    # The server default judge (JUDGE_PROVIDER) is checked the same way.
+    monkeypatch.setattr(get_settings(), "judge_provider", nokey_provider)
+    default = client.post("/api/runs", json=base)
+    assert default.status_code == 422 and nokey_provider in default.json()["detail"]
+    assert client.get("/api/runs", params={"dataset_id": full["id"]}).json() == []  # nothing was queued
+
+    # Without an llm_judge scorer the judge is never called, so it is not required.
+    ok = client.post("/api/runs", json={**base, "scorers": SIM, "judge": {"provider": nokey_provider, "model": "j"}})
+    assert ok.status_code == 201
+    _wait(client, ok.json()[0]["id"])
 
 
 def test_run_filters_and_result_filters(client):  # noqa: ANN001

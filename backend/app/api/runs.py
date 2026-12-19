@@ -126,6 +126,17 @@ async def create_runs(body: RunCreate, db: Session = Depends(get_db)) -> list[di
         judge = body.judge.model_dump()
     else:
         judge = {"provider": settings.judge_provider, "model": settings.judge_model}
+    if any(s.get("type") == "llm_judge" for s in scorers):
+        # Without this every llm_judge score is skipped and the run "completes" with pass_rate 0.
+        from app.providers.registry import get_provider
+
+        _validate_provider(judge["provider"])
+        if not get_provider(judge["provider"]).is_configured():
+            raise HTTPException(
+                status_code=422,
+                detail=f"심사위원 프로바이더 '{judge['provider']}'가 설정되지 않았습니다(API 키 없음). "
+                "키를 설정하거나 mock 심사위원을 선택하세요.",
+            )
 
     prompt_name = version.prompt.name if version.prompt else ""
     params = body.params.model_dump(exclude_none=False)

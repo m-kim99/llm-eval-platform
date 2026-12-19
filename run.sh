@@ -50,9 +50,9 @@ PY="${PYTHON:-python3}"
 
 if [ ! -x "$VPY" ] || ! "$VPY" -c 'import sys' >/dev/null 2>&1; then
   command -v "$PY" >/dev/null 2>&1 \
-    || die "'$PY' 를 찾을 수 없습니다. Python 3.10 이상을 설치하거나 PYTHON=경로 로 지정하세요."
-  "$PY" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)' \
-    || die "Python 3.10 이상이 필요합니다 (현재: $("$PY" --version 2>&1))."
+    || die "'$PY' 를 찾을 수 없습니다. Python 3.11 이상을 설치하거나 PYTHON=경로 로 지정하세요."
+  "$PY" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)' \
+    || die "Python 3.11 이상이 필요합니다 (현재: $("$PY" --version 2>&1))."
   log "가상환경 생성: $VENV ($("$PY" --version 2>&1))"
   rm -rf "$VENV"
   if ! "$PY" -m venv "$VENV" >/dev/null 2>&1; then

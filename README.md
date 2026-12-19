@@ -87,7 +87,7 @@ flowchart LR
 
 ## 빠른 시작
 
-필요한 것: **Python 3.10 이상**(venv 모듈 포함), **Node.js 18 이상 + npm**(웹 UI 빌드용, 없으면 API만 실행). API 키는 필요 없습니다. 키가 없으면 mock 프로바이더와 mock 심사위원으로 모든 기능이 동작합니다.
+필요한 것: **Python 3.11 이상**(venv 모듈 포함), **Node.js 18 이상 + npm**(웹 UI 빌드용, 없으면 API만 실행). API 키는 필요 없습니다. 키가 없으면 mock 프로바이더와 mock 심사위원으로 모든 기능이 동작합니다.
 
 ### 1) 한 줄 실행 (권장)
 ```bash
@@ -291,7 +291,7 @@ make test-frontend   # cd frontend && npm test && npm run build  (vitest 109개 
 |---|---|
 | `포트 8000 가 이미 사용 중입니다` | 다른 프로세스가 포트를 쓰고 있습니다. `PORT=8001 bash run.sh`로 다른 포트를 쓰거나, 점유한 프로세스를 확인해 종료하세요 (`lsof -i :8000` 또는 `ss -ltnp \| grep 8000`). Docker는 `.env`에 `PORT=8001`. |
 | `가상환경을 만들 수 없습니다 (venv/ensurepip 모듈 없음)` | Debian/Ubuntu의 기본 파이썬에는 venv 모듈이 빠져 있을 수 있습니다. `sudo apt install python3-venv`(버전별 패키지면 `python3.12-venv` 등) 후 다시 실행하거나, 다른 파이썬을 `PYTHON=/경로/python3 bash run.sh`로 지정하세요. 실패한 `backend/.venv`는 스크립트가 지우므로 그대로 다시 실행하면 됩니다. |
-| `Python 3.10 이상이 필요합니다` | `python3 --version`을 확인하고 3.10+ 파이썬을 `PYTHON=`으로 지정하세요. |
+| `Python 3.11 이상이 필요합니다` | `python3 --version`을 확인하고 3.11+ 파이썬을 `PYTHON=`으로 지정하세요. |
 | `Node.js/npm 이 없어 프론트 빌드를 생략합니다` | 백엔드는 그대로 뜹니다. API(`/api/...`)와 문서(`/docs`)는 정상이고, `/`에는 "프론트엔드 빌드가 없습니다" 안내 JSON이 나옵니다. 웹 UI가 필요하면 Node.js 18+를 설치하고 다시 `bash run.sh`. |
 | 프론트 빌드 실패 | 이전에 빌드된 `frontend/dist`가 있으면 그것으로, 없으면 API만으로 계속 실행합니다. 의존성이 꼬였다면 `rm -rf frontend/node_modules` 후 다시 실행하세요. |
 | `pip install` 실패 | 네트워크/프록시 문제가 대부분입니다. 사내 미러를 쓰면 `PIP_INDEX_URL`을 지정하세요. 의존성을 강제로 다시 설치하려면 `rm -rf backend/.venv`. |
