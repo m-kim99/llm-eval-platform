@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.egg-info/
+
+# Node
+node_modules/
+frontend/dist/
+
+# 데이터/환경
+backend/data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite3
+.env
+.env.*
+!.env.example
+
+# 기타
+.DS_Store
+.idea/
+.vscode/

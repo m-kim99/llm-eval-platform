@@ -1,0 +1,30 @@
+# VCS / 편집기
+.git
+.gitignore
+.idea
+.vscode
+.DS_Store
+
+# 로컬 환경 (비밀값이 이미지에 들어가지 않도록)
+.env
+.env.*
+!.env.example
+
+# 파이썬
+**/.venv
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+backend/data
+**/*.db
+**/*.db-wal
+**/*.db-shm
+
+# 노드
+**/node_modules
+frontend/dist
+
+# 이미지에 필요 없는 것
+docker-compose.yml
+Dockerfile
+README.md

@@ -1,0 +1,28 @@
+# 실행: docker compose up --build  →  http://localhost:8000
+# 포트 변경: .env 에 PORT=8080 (호스트 쪽 포트만 바뀌고 컨테이너 내부는 8000 고정)
+# 데이터는 named volume(eval-data)의 /data/eval.db 에 저장된다. 초기화: docker compose down -v
+services:
+  app:
+    build: .
+    image: llm-eval-platform:latest
+    ports:
+      - "${PORT:-8000}:8000"
+    env_file:
+      - path: .env          # 없어도 동작 (Docker Compose v2.24 이상 문법)
+        required: false
+    environment:
+      # .env 의 값보다 우선한다. 컨테이너 안에서는 항상 볼륨 경로의 SQLite 와 포트 8000 을 쓴다.
+      DATABASE_URL: sqlite:////data/eval.db
+      PORT: "8000"
+    volumes:
+      - eval-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=4)"]
+      interval: 15s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    restart: unless-stopped
+
+volumes:
+  eval-data:

@@ -1,0 +1,18 @@
+# 백엔드 의존성 (하한 + 다음 메이저 미만 상한)
+# 2026-12-18 Python 3.13 에서 검증된 해석 결과:
+#   fastapi 0.168.3 / starlette 1.10.0 / uvicorn 0.58.0 / SQLAlchemy 2.1.10 / pydantic 2.14.4
+#   pydantic-settings 2.16.4 / httpx 0.29.0 / anthropic 2.22.0 / python-multipart 0.0.36
+#   pytest 9.2.0 / pytest-asyncio 1.5.0
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.30,<1.0
+sqlalchemy>=2.0,<2.2
+pydantic>=2.7,<3
+pydantic-settings>=2.3,<3
+httpx>=0.27,<1.0
+# output_config(effort) 를 쓰므로 2.x 이상
+anthropic>=2.0,<3
+python-multipart>=0.0.9,<0.1
+
+# 테스트 (Docker 런타임 이미지에서는 설치하지 않음)
+pytest>=8,<10
+pytest-asyncio>=0.23,<2

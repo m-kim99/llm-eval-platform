@@ -1,0 +1,113 @@
+[
+  {
+    "name": "고객지원 FAQ",
+    "description": "환불·배송·계정 등 실제 고객센터 문의 12건과 모범 답변",
+    "file": "datasets/faq.jsonl",
+    "prompt": "고객지원 답변",
+    "scorers": [
+      {
+        "type": "contains",
+        "weight": 1.0,
+        "threshold": 1.0,
+        "required": false,
+        "params": {
+          "use_criteria": true
+        }
+      },
+      {
+        "type": "not_contains",
+        "weight": 1.0,
+        "threshold": 1.0,
+        "required": true,
+        "params": {
+          "use_criteria": true
+        }
+      },
+      {
+        "type": "similarity",
+        "weight": 1.0,
+        "threshold": 0.5,
+        "required": false,
+        "params": {}
+      },
+      {
+        "type": "llm_judge",
+        "weight": 2.0,
+        "threshold": 0.6,
+        "required": false,
+        "params": {
+          "rubric": "정확성(사내 정책에 근거했는가), 친절함, 간결성, 구체적인 절차 안내 여부를 종합해 평가. 정책과 다른 내용이 있으면 크게 감점"
+        }
+      }
+    ]
+  },
+  {
+    "name": "뉴스 요약",
+    "description": "한국어 뉴스형 문단 8건과 1~2문장 기준 요약",
+    "file": "datasets/news_summary.jsonl",
+    "prompt": "문서 요약",
+    "scorers": [
+      {
+        "type": "rouge_l",
+        "weight": 1.0,
+        "threshold": 0.3,
+        "required": false,
+        "params": {}
+      },
+      {
+        "type": "similarity",
+        "weight": 1.0,
+        "threshold": 0.5,
+        "required": false,
+        "params": {}
+      },
+      {
+        "type": "length",
+        "weight": 0.5,
+        "required": false,
+        "params": {
+          "min_chars": 40,
+          "max_chars": 300
+        }
+      },
+      {
+        "type": "llm_judge",
+        "weight": 2.0,
+        "threshold": 0.6,
+        "required": false,
+        "params": {
+          "rubric": "핵심 정보(누가·무엇을·언제·수치) 포함, 사실성(원문에 없는 내용 금지), 간결성을 종합해 평가. 원문에 없는 내용을 지어내면 크게 감점"
+        }
+      }
+    ]
+  },
+  {
+    "name": "연락처 추출",
+    "description": "다양한 형식의 한국어 문장에서 이름·전화·이메일·회사 추출 8건",
+    "file": "datasets/contact_extraction.jsonl",
+    "prompt": "정보 추출",
+    "scorers": [
+      {
+        "type": "json_valid",
+        "weight": 1.0,
+        "threshold": 1.0,
+        "required": true,
+        "params": {}
+      },
+      {
+        "type": "json_match",
+        "weight": 2.0,
+        "threshold": 0.75,
+        "required": false,
+        "params": {
+          "keys": [
+            "name",
+            "phone",
+            "email",
+            "company"
+          ]
+        }
+      }
+    ]
+  }
+]
