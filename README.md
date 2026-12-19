@@ -140,7 +140,7 @@ docker compose up --build
 make install   # backend/.venv + pip 의존성, frontend npm 의존성
 make dev       # 백엔드 uvicorn --reload (:8000) + Vite 개발 서버 (:5173, /api 를 :8000 으로 프록시)
 ```
-개발 중에는 http://localhost:5173 을 엽니다. Vite 프록시가 `:8000`을 바라보므로 `make dev`는 기본 포트 8000으로 실행하세요. 백엔드나 프론트만 따로 띄우려면 `make dev-backend`, `make dev-frontend`를 씁니다. `make help`로 전체 명령을 볼 수 있습니다.
+개발 중에는 http://localhost:5173 을 엽니다. Vite 프록시가 `:8000`을 바라보므로 `make dev`는 기본 포트 8000으로 실행하세요. 백엔드나 프론트만 따로 띄우려면 `make dev-backend`, `make dev-frontend`를 씁니다. `make help`는 자주 쓰는 명령만 보여 주고, 나머지(`test-backend`, `test-frontend`, `dev-backend`, `dev-frontend`, `build`, `docker-down`, `clean` 등)는 `Makefile`에 있습니다.
 
 ### 실제 모델 사용
 `.env`(또는 셸 환경 변수)에 키를 넣고 다시 실행하면, 새 실행 화면의 프로바이더 목록에서 해당 프로바이더가 활성화됩니다.
@@ -198,7 +198,7 @@ OpenAI의 o-시리즈·gpt-5 계열 모델은 자동으로 `max_completion_token
 | `JUDGE_PROVIDER` | `mock` | LLM-as-Judge 기본 프로바이더 (`mock`/`openai`/`ollama`/`anthropic`) |
 | `JUDGE_MODEL` | `mock-judge` | 기본 심사 모델 |
 | `MODEL_PRICING_JSON` | – | 모델 단가 재정의. 예: `{"gpt-4o-mini": [0.15, 0.6]}` ([입력, 출력] USD/1M 토큰) |
-| `CORS_ORIGINS` | `["http://localhost:5173","http://127.0.0.1:5173"]` | 허용 오리진. `.env`에는 **JSON 배열**로 적습니다 (웹 UI를 같은 주소에서 서빙할 때는 설정 불필요) |
+| `CORS_ORIGINS` | `["http://localhost:5173","http://127.0.0.1:5173"]` | 허용 오리진. `.env`에는 쉼표 목록(`http://a.test,http://b.test`)이나 JSON 배열로 적습니다 (웹 UI를 같은 주소에서 서빙할 때는 설정 불필요) |
 
 ---
 
@@ -254,14 +254,17 @@ question,expected_output,tags,must_include
 
 | 메서드 | 경로 | 설명 |
 |---|---|---|
+| GET | `/api/health` | 헬스체크 (`{"status":"ok"}`) |
 | GET | `/api/meta` | 사용 가능한 프로바이더·모델·채점기 목록과 기본값 |
 | GET | `/api/dashboard` | 요약 지표, 최근 실행, 점수 추이 |
 | GET/POST | `/api/prompts` | 프롬프트 목록/생성 |
-| GET/PUT/DELETE | `/api/prompts/{id}` | 프롬프트 조회/수정/삭제 |
-| GET/POST | `/api/prompts/{id}/versions` | 버전 목록/새 버전 생성 |
+| GET/PATCH/DELETE | `/api/prompts/{id}` | 프롬프트 조회(버전 목록 포함)/수정/삭제 |
+| POST | `/api/prompts/{id}/versions` | 새 버전 생성 |
+| GET | `/api/prompt-versions/{id}` | 버전 하나 조회 |
 | GET/POST | `/api/datasets` | 데이터셋 목록/생성 |
-| GET/PUT/DELETE | `/api/datasets/{id}` | 데이터셋 조회/수정/삭제 |
-| GET/POST | `/api/datasets/{id}/cases` | 케이스 목록/추가 |
+| GET/PATCH/DELETE | `/api/datasets/{id}` | 데이터셋 조회(케이스 목록 포함)/수정/삭제 |
+| POST | `/api/datasets/{id}/cases` | 케이스 추가 |
+| PUT/DELETE | `/api/cases/{id}` | 케이스 수정/삭제 |
 | POST | `/api/datasets/{id}/import` | JSONL/CSV 파일 가져오기 |
 | GET | `/api/datasets/{id}/export` | JSONL 내보내기 |
 | GET/POST | `/api/runs` | 실행 목록/새 실행 생성(백그라운드 시작) |
@@ -297,7 +300,7 @@ make test-frontend   # cd frontend && npm test && npm run build  (vitest 109개 
 | `pip install` 실패 | 네트워크/프록시 문제가 대부분입니다. 사내 미러를 쓰면 `PIP_INDEX_URL`을 지정하세요. 의존성을 강제로 다시 설치하려면 `rm -rf backend/.venv`. |
 | 데모 데이터를 처음 상태로 되돌리고 싶음 | 서버를 멈추고 `make reset-db`(= `rm -f backend/data/eval.db*`) 후 다시 실행하면 데모 데이터가 새로 생성됩니다. Docker는 `docker compose down -v`. |
 | 데모 데이터 없이 빈 상태로 시작하고 싶음 | `.env`에 `SEED_DEMO=false`를 넣고 빈 DB로 실행합니다 (이미 데이터가 있는 DB에는 영향 없음). |
-| `error parsing value for field "cors_origins"` | `.env`의 `CORS_ORIGINS`를 쉼표 목록으로 적은 경우입니다. `CORS_ORIGINS=["http://localhost:5173"]`처럼 JSON 배열로 적거나 줄을 지우세요. |
+| 시작 시 `cors_origins` / `Value error, Expecting value` | `.env`의 `CORS_ORIGINS`가 `[`로 시작하는데 올바른 JSON 배열이 아닌 경우입니다. `CORS_ORIGINS=["http://localhost:5173"]`처럼 고치거나, 쉼표 목록(`http://a.test,http://b.test`)으로 적거나, 줄을 지우세요. |
 | 실제 모델이 목록에서 비활성 | 해당 프로바이더의 키(`OPENAI_API_KEY` 등)가 비어 있습니다. `.env`에 넣고 서버를 다시 시작하세요. Ollama는 `ollama serve`가 떠 있어야 합니다. |
 | `make dev`에서 `/api` 요청이 실패 | Vite 프록시는 `:8000`으로 고정되어 있습니다. `PORT`를 바꾸지 말고 실행하거나, 백엔드가 뜰 때까지 몇 초 기다린 뒤 새로고침하세요. |
 
@@ -349,17 +352,19 @@ v1 → v2 실행을 비교하면 프롬프트 개선 효과가 지표와 케이�
 ## 검증 현황
 
 확인한 것:
-- 백엔드 pytest 122개 통과: 채점기 10종, 집계, 프로바이더(OpenAI 호환·Anthropic·mock 오류 매핑), 템플릿·가져오기, 실행 엔진(재시도·타임아웃·취소·동시성 제한), API 종단 테스트
+- 백엔드 pytest 123개 통과: 채점기 10종, 집계, 프로바이더(OpenAI 호환·Anthropic·mock 오류 매핑), 템플릿·가져오기, 실행 엔진(재시도·타임아웃·취소·동시성 제한), API 종단 테스트
 - 가짜 OpenAI 호환 HTTP 서버를 띄워 실제 HTTP 경로로 실행 → 응답 수집 → LLM 심사 채점 → 토큰·비용 기록까지 확인 (OpenAI 키 인증, 503 재시도, 401 비재시도, Ollama 키 없는 호출 포함)
 - 프론트엔드 vitest 109개 통과(포맷터·diff·API 클라이언트·공용 컴포넌트·대시보드/실행 상세/비교 화면), 타입 검사와 프로덕션 빌드 통과
 - 실행 중인 서버에 대해 jsdom 으로 모든 화면 경로를 렌더링하고 결과 상세·필터·버전 비교·새 실행 생성까지 콘솔 오류 없이 동작 확인
 - 깨끗한 복사본에서 `bash run.sh` 한 번으로 설치·빌드·서버 기동·데모 데이터 생성 확인, `make dev`·`make test` 동작 확인
 - 컨테이너와 같은 경로 구성으로 uvicorn 을 띄워 헬스체크·웹 UI·API 응답을 확인하고 `docker compose config`로 compose 파일 검증
+- (2026-12-19, macOS · Python 3.14 · Node 26) `docker compose up --build`로 이미지 빌드와 컨테이너 `healthy`, `/api/health`·`/api/dashboard`·`/`·`/docs` 응답, 재시작 후 데이터 유지 확인
+- (같은 날) 실제 브라우저에서 대시보드·실행 상세·새 실행 화면이 콘솔 오류 없이 렌더링되는 것 확인
+- Python 3.10 에서는 `datetime.UTC` 가 없어 서버가 시작되지 않습니다. 그래서 최소 버전이 3.11 입니다.
 
 확인하지 못한 것과 확인 방법:
 - **실제 OpenAI/Anthropic/Ollama 호출:** 이 환경에 키가 없습니다. 위 "실제 키로 확인하는 방법"을 따라 확인할 수 있습니다.
-- **Docker 이미지 빌드:** 이 환경의 프록시가 Docker Hub 를 막아 베이스 이미지를 받지 못했습니다. "Docker로 확인하는 방법" 절차로 확인할 수 있습니다.
-- **실제 브라우저 화면:** 헤드리스 브라우저를 내려받을 수 없어 눈으로 보는 확인은 못 했습니다. `bash run.sh` 후 http://localhost:8000 에서 대시보드, 실행 상세, 비교 화면과 모바일 폭(약 390px)을 확인해 보세요.
+- **모바일 폭 화면:** 데스크톱 폭만 브라우저로 확인했습니다. `bash run.sh` 후 http://localhost:8000 을 모바일 폭(약 390px)으로 열어 확인해 보세요.
 
 ---
 
